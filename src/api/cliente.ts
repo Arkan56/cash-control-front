@@ -1,6 +1,6 @@
 const BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
-class ApiError extends Error {
+export class ApiError extends Error {
   status: number;
   constructor(message: string, status: number) {
     super(message);
@@ -37,7 +37,10 @@ export const apiFetch = async (path: string, options: FetchOptions = {}) => {
 
   if (!response.ok) {
     const errData = await response.json().catch(() => ({}));
-    throw new ApiError(errData?.message ?? "Error en la petición", response.status);
+    throw new ApiError(
+      errData?.error ?? errData?.message ?? "Error en la petición",
+      response.status,
+    );
   }
 
   return response.json();

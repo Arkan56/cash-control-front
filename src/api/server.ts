@@ -1,5 +1,12 @@
 import type { StoreDetail } from "../types/stores";
+import type {
+  ApproveTransferDto,
+  CreateTransferDto,
+  Transfer,
+  TransferStatus,
+} from "../types/transfer";
 import type { User } from "../types/user";
+import type { AccessibleVault } from "../types/vault";
 import { apiFetch, setToken, clearToken } from "./cliente";
 
 // --- Auth ---
@@ -58,6 +65,63 @@ export const fetchStores = async () => {
 
 export const fetchAmountGategory = async () => {
   return apiFetch("/api/core/amountcat");
+};
+
+export const fetchUserVaults = async (): Promise<AccessibleVault[]> => {
+  return apiFetch("/api/core/vaults");
+};
+
+// --- Transfers ---
+export const createTransfer = async (
+  payload: CreateTransferDto,
+): Promise<Transfer> => {
+  return apiFetch(`/api/core/vaults/${payload.vault_orig_id}/transfers`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+};
+
+export const getTransfersByVaultId = async (
+  vaultId: number,
+  status?: TransferStatus,
+): Promise<Transfer[]> => {
+  const params = new URLSearchParams();
+  if (status) {
+    params.set("status", status);
+  }
+
+  const query = params.toString();
+  const path = query
+    ? `/api/core/vaults/${vaultId}/transfers?${query}`
+    : `/api/core/vaults/${vaultId}/transfers`;
+
+  return apiFetch(path);
+};
+
+export const cancelTransfer = async (
+  transferId: number,
+): Promise<Transfer> => {
+  return apiFetch(`/api/core/transfers/${transferId}/cancel`, {
+    method: "PATCH",
+  });
+};
+
+export const approveTransfer = async (
+  transferId: number,
+  payload: ApproveTransferDto,
+): Promise<Transfer> => {
+  return apiFetch(`/api/core/transfers/${transferId}/approve`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+};
+
+export const rejectTransfer = async (
+  transferId: number,
+): Promise<Transfer> => {
+  return apiFetch(`/api/core/transfers/${transferId}/reject`, {
+    method: "PATCH",
+  });
 };
 
 // --- Admin ---
