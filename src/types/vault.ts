@@ -10,3 +10,15 @@ export interface StoreVault {
   name: string;
   balance: number;
 }
+
+export interface AccessibleVault {
+  id: number;
+  store_name: string;
+  name: string;
+}
+
+export interface AdminVault {
+  id: number;
+  store_id: number;
+  name: string;
+}
